@@ -17,6 +17,12 @@ import org.springframework.web.bind.annotation.RestController;
         "http://localhost:5500"
 })
 public class StudentController {
+    private final StudentService studentService;
+
+    public StudentController(StudentService studentService) {
+        this.studentService = studentService;
+    }
+
     @GetMapping("/hello")
     public Map<String, String> hello() {
         return Map.of("message", "Hello Spring Boot");
@@ -24,66 +30,19 @@ public class StudentController {
 
     @GetMapping("/students")
     public List<Student> getStudents() {
-        return List.of(
-                new Student(
-                        1,
-                        "张三",
-                        "一班",
-                        88.5,
-                        "2026-10-01 09:00"
-                ),
-                new Student(
-                        2,
-                        "李四",
-                        "二班",
-                        72,
-                        "2026-10-02 10:15"
-                ),
-                new Student(
-                        3,
-                        "石头",
-                        "一班",
-                        95,
-                        "2026-10-03 14:30"
-                ),
-                new Student(
-                        4,
-                        "赵六",
-                        "三班",
-                        61.5,
-                        "2026-10-04 08:45"
-                ),
-                new Student(
-                        5,
-                        "孙七",
-                        "二班",
-                        79,
-                        "2026-10-05 16:20"
-                )
-        );
+        return studentService.findAll();
     }
+
     @GetMapping("/students/{id}")
     public ResponseEntity<Student> getStudentById(
             @PathVariable long id
     ) {
-        Student student = findStudentById(id);
+        Student student = studentService.findById(id);
 
         if (student == null) {
             return ResponseEntity.notFound().build();
         }
 
         return ResponseEntity.ok(student);
-    }
-
-    private Student findStudentById(long id) {
-        for (Student student : getStudents()) {
-            // TODO:
-            // 如果 student.getId() 等于 id，就返回这个 student。
-            if (student.getId()==id){
-                return student;
-            }
-        }
-
-        return null;
     }
 }
